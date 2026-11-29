@@ -1,0 +1,1401 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Psychology</title>
+<style>
+/* layout: Home (bookshelf of booklet covers) -> Booklet (folder-style topic grid) -> Topic (study/edit, one card at a time) */
+:root{
+  --bg:#fde4ec;
+  --surface:#fff8fa;
+  --ink:#4a2433;
+  --ink-soft:#935a71;
+  --line:#f7bfd2;
+  --accent:#f472b6;
+  --accent-ink:#fff8fa;
+  --good:#3f7d4f;
+  --good-bg:#e4f0e3;
+  --warn:#9c7a0e;
+  --warn-bg:#f5ecd4;
+  --bad:#a3402f;
+  --bad-bg:#f6e4df;
+  --tag-1:#a8520e;
+  --tag-2:#2f6f6b;
+  --tag-3:#6a4b8c;
+  --tag-4:#5c6b2e;
+  --tag-5:#395f8c;
+  --tag-6:#8c3f5c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#241219;
+    --surface:#341d27;
+    --ink:#fde4ec;
+    --ink-soft:#cb8ca2;
+    --line:#4a2733;
+    --accent:#ff6fa3;
+    --accent-ink:#2b0f1a;
+    --good:#8fce9c;
+    --good-bg:#28352a;
+    --warn:#e3c565;
+    --warn-bg:#3a331c;
+    --bad:#e3897a;
+    --bad-bg:#3a2520;
+    --tag-1:#e08a3e;
+    --tag-2:#5fb8b2;
+    --tag-3:#b296d9;
+    --tag-4:#a9c06b;
+    --tag-5:#7fa8d9;
+    --tag-6:#d98aa8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#241219;
+  --surface:#341d27;
+  --ink:#fde4ec;
+  --ink-soft:#cb8ca2;
+  --line:#4a2733;
+  --accent:#ff6fa3;
+  --accent-ink:#2b0f1a;
+  --good:#8fce9c;
+  --good-bg:#28352a;
+  --warn:#e3c565;
+  --warn-bg:#3a331c;
+  --bad:#e3897a;
+  --bad-bg:#3a2520;
+  --tag-1:#e08a3e;
+  --tag-2:#5fb8b2;
+  --tag-3:#b296d9;
+  --tag-4:#a9c06b;
+  --tag-5:#7fa8d9;
+  --tag-6:#d98aa8;
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+  padding-block:28px 96px;
+}
+h1,h2,.term-display,.nav button,.b-title,.p-title,.b-title-input,.p-title-input{font-family:'Space Grotesk',system-ui,sans-serif}
+
+.wrap{max-width:640px;margin:0 auto}
+
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+h1{font-size:1.4rem;margin:0;letter-spacing:-.01em}
+.stats{font-size:.82rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+.breadcrumb{font-size:.82rem;color:var(--ink-soft);margin-bottom:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-height:1.2em}
+.breadcrumb a{color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb .sep{color:var(--line)}
+.breadcrumb .here{color:var(--ink);font-weight:600}
+
+.eyebrow{font-size:.78rem;color:var(--ink-soft);margin:0 0 14px}
+.eyebrow b{color:var(--ink);font-weight:600}
+
+/* ---- booklets: look like a shelf of book covers ---- */
+.grid-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;margin-bottom:10px}
+.booklet-card{
+  position:relative;aspect-ratio:3/4;border-radius:4px 10px 10px 4px;overflow:hidden;cursor:pointer;
+  background:var(--tag-color);
+  box-shadow: inset 3px 0 0 rgba(0,0,0,.18), 0 3px 10px rgba(0,0,0,.22);
+}
+.booklet-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.booklet-card .cover-fade{position:absolute;left:0;right:0;bottom:0;height:52%;
+  background:linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0));pointer-events:none}
+.booklet-card .b-title-wrap{position:absolute;left:10px;right:10px;bottom:9px;z-index:2}
+.booklet-card .b-title{display:block;color:#fff;font-weight:700;font-size:.92rem;line-height:1.25;
+  text-shadow:0 1px 4px rgba(0,0,0,.6);text-wrap:balance}
+.booklet-card .b-meta{color:rgba(255,255,255,.88);font-size:.68rem;margin-top:4px}
+
+/* ---- topics: folder-style cards ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px;margin-bottom:10px}
+.topic-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:3px 10px 10px 10px;
+  padding:34px 14px 14px;cursor:pointer;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;margin-top:10px}
+.topic-card::before{content:'';position:absolute;left:0;top:-9px;width:48%;height:9px;background:var(--tag-color);border-radius:6px 6px 0 0}
+.topic-card .p-title{font-weight:600;font-size:.95rem;word-break:break-word}
+.topic-card .p-meta{font-size:.76rem;color:var(--ink-soft);margin-top:8px}
+
+.icon-chip{position:absolute;top:6px;width:22px;height:22px;border-radius:50%;background:var(--bg);
+  border:1px solid var(--line);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;
+  font-size:.66rem;cursor:pointer;padding:0;z-index:3}
+.icon-chip:hover{color:var(--accent);border-color:var(--accent)}
+.icon-chip.del:hover{color:var(--bad);border-color:var(--bad)}
+.icon-chip.edit{left:6px}
+.icon-chip.del{right:6px}
+
+.b-title-input{background:#fff;color:#201d16;border:1px solid var(--accent);border-radius:6px;
+  padding:3px 7px;width:100%;font-size:.9rem;font-weight:700}
+.p-title-input{border:1px solid var(--accent);border-radius:6px;padding:2px 6px;background:var(--bg);
+  color:var(--ink);width:100%;font-size:inherit;font-weight:600}
+
+/* icon buttons on book covers (need contrast over photos) */
+.icon-btn{position:absolute;top:7px;width:23px;height:23px;border-radius:50%;background:rgba(0,0,0,.42);
+  color:#fff;border:none;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;
+  cursor:pointer;padding:0;z-index:3}
+.icon-btn:hover{background:rgba(0,0,0,.65)}
+.icon-btn.del:hover{background:var(--bad)}
+.icon-btn.edit{left:7px}
+.icon-btn.del{right:7px}
+
+/* plain icon buttons on light surfaces (folders, lists) */
+.icon-ghost{background:transparent;border:none;color:var(--ink-soft);cursor:pointer;font-size:.74rem;
+  padding:3px 5px;border-radius:6px;flex:none;line-height:1}
+.icon-ghost:hover{color:var(--accent)}
+.icon-ghost.del:hover{color:var(--bad)}
+
+.newrow{display:flex;gap:8px;margin:4px 0 22px;flex-wrap:wrap}
+.newrow input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  color:var(--ink);padding:9px 11px;font:inherit;font-size:.9rem}
+.newrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.nav{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:20px;width:fit-content}
+.nav button{border:none;background:transparent;color:var(--ink-soft);font-size:.82rem;font-weight:600;
+  padding:7px 16px;border-radius:999px;cursor:pointer}
+.nav button.active{background:var(--accent);color:var(--accent-ink)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0}
+
+.term-display{font-size:1.9rem;font-weight:600;margin:0 0 18px;text-wrap:balance;word-break:break-word}
+
+textarea{width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);padding:12px;font:inherit;font-size:.95rem;line-height:1.45}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button.btn{font-family:inherit;font-size:.88rem;font-weight:600;border-radius:9px;padding:10px 16px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{background:transparent}
+button.btn:disabled{opacity:.5;cursor:default}
+
+.feedback{margin-top:16px;padding:14px;border-radius:10px;font-size:.9rem;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback .verdict{font-weight:700;font-family:'Space Grotesk',sans-serif;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.feedback .score{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--ink-soft)}
+.feedback .answer{margin-top:8px;color:var(--ink)}
+.feedback .answer b{font-weight:600}
+.verdict.good{color:var(--good)}
+.verdict.warn{color:var(--warn)}
+.verdict.bad{color:var(--bad)}
+.feedback.good{background:var(--good-bg)}
+.feedback.warn{background:var(--warn-bg)}
+.feedback.bad{background:var(--bad-bg)}
+
+.meter{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter > span{display:block;height:100%;background:currentColor}
+
+.empty{color:var(--ink-soft);font-size:.9rem;text-align:center;padding:30px 10px}
+
+.list{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);display:flex;gap:10px;min-width:0}
+.item .fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.item input, .item textarea{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:7px 9px;font:inherit;font-size:.88rem}
+.item input{font-weight:600}
+.item textarea{min-height:40px;resize:vertical;font-weight:400}
+.item .del{align-self:flex-start;background:transparent;border:none;color:var(--ink-soft);cursor:pointer;font-size:.8rem;padding:4px 6px}
+.item .del:hover{color:var(--bad)}
+
+.addrow{margin-top:4px}
+.bulk{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.bulk p{font-size:.82rem;color:var(--ink-soft);margin:0 0 8px}
+.bulk textarea{min-height:100px;font-size:.85rem}
+.bulk .row{justify-content:flex-end}
+
+/* ---- full dataset (spreadsheet view) ---- */
+.dataset-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.dataset-table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:420px}
+.dataset-table thead th{text-align:left;padding:9px 12px;border-bottom:2px solid var(--line);
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);
+  background:var(--surface);position:sticky;top:0}
+.dataset-table td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;background:var(--surface)}
+.dataset-group-row td{font-weight:700;font-size:.8rem;padding:9px 12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dataset-add{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);color:#fff;border-radius:7px;padding:3px 9px;font-size:.72rem;font-weight:600;cursor:pointer;text-shadow:none;flex-shrink:0}
+.dataset-add:hover{background:rgba(255,255,255,.3)}
+.dataset-term-row td:first-child{border-left:4px solid var(--row-color,transparent);font-weight:600}
+.dataset-term-row input, .dataset-term-row textarea{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:6px 8px;font:inherit;font-size:.85rem}
+.dataset-term-row input{font-weight:600}
+.dataset-term-row textarea{min-height:34px;resize:vertical;font-weight:400}
+.dataset-term-row .del{background:transparent;border:none;color:var(--ink-soft);cursor:pointer;font-size:.8rem;padding:4px 6px}
+.dataset-term-row .del:hover{color:var(--bad)}
+.dataset-empty-row{color:var(--ink-soft);font-style:italic;font-size:.82rem}
+.dataset-empty{text-align:center;padding:30px 10px;color:var(--ink-soft);font-size:.9rem}
+.view-dataset-row{margin:4px 0 22px}
+
+/* ---- study session: progress + completion + confetti ---- */
+.study-progress{font-size:.78rem;color:var(--ink-soft);margin:0 0 6px;font-variant-numeric:tabular-nums}
+.confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px}
+.confetti-piece{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;opacity:0;
+  animation-name:confetti-fall;animation-timing-function:ease-in;animation-fill-mode:forwards}
+@keyframes confetti-fall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:0;transform:translateY(280px) rotate(480deg)}
+}
+.complete-score{font-size:1.5rem;font-weight:700;margin:0 0 4px;font-family:'Space Grotesk',sans-serif}
+.complete-sub{font-size:.88rem;color:var(--ink-soft);margin:0 0 18px}
+
+/* ---- splash screen ---- */
+#splash{position:fixed;inset:0;background:#fff;z-index:999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  transition:opacity .35s ease;padding:24px}
+#splash img{width:150px;height:auto;margin-bottom:22px}
+#splash .splash-msg{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.4rem;color:#4a2433;margin:0}
+#splash .splash-hint{font-size:.8rem;color:#935a71;margin:10px 0 0}
+#splash.hide{opacity:0;pointer-events:none}
+
+/* ---- exam ambience toggle (home screen only) ---- */
+.amb-bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;
+  padding:10px max(16px, env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+  pointer-events:none;z-index:20}
+.amb-inner{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.amb-caption{font-size:.66rem;color:var(--ink-soft);background:var(--surface);padding:5px 13px;
+  border-radius:14px;border:1px solid var(--line);text-align:center;max-width:300px;line-height:1.35}
+.amb-btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+  color:var(--ink);font:inherit;font-weight:600;font-size:.85rem;padding:11px 20px;border-radius:999px;
+  cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.amb-btn:hover{border-color:var(--accent)}
+.amb-btn.playing{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.amb-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;animation:amb-pulse 1.2s ease-in-out infinite}
+@keyframes amb-pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+</style>
+
+<div id="splash" onclick="dismissSplash()">
+  <img src="/_blob/dc3e249b0b41e6b166fa0a6823a3f466" alt="">
+  <p class="splash-msg">It's time to revise!</p>
+  <p class="splash-hint">Tap to continue</p>
+</div>
+<div class="wrap">
+  <header>
+    <h1>Psychology</h1>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div id="app"></div>
+</div>
+
+<script>
+(function(){
+  var V2_KEY = 'keywordDrillDataV2';
+  var V1_KEY = 'keywordDrillTerms';
+  var TAGN = 6;
+  var COVER_1 = '/_blob/968a8fb69e3dc08db24a495cd1d1ca76';
+  var COVER_2 = '/_blob/2e858c44a27b7307f1ed5db90fc922e3';
+
+  var seed = {
+    booklets: [
+      { id:'seed-b1', name:'Memory and Forgetting', cover: COVER_1, topics:[
+        { id:'seed-t1-1', name:'Features and Processes', color:'#D84C5E', terms:[] },
+        { id:'seed-t1-2', name:'Multi-Store Model', color:'#D8714B', terms:[] },
+        { id:'seed-t1-3', name:'Serial Position Effect', color:'#CC961D', terms:[] },
+        { id:'seed-t1-4', name:'HM Case Study', color:'#87BF53', terms:[] },
+        { id:'seed-t1-5', name:'Amnesia and Forgetting', color:'#43BF75', terms:[] },
+        { id:'seed-t1-6', name:'Levels of Processing', color:'#09A0C5', terms:[] },
+        { id:'seed-t1-7', name:'Depth of Processing', color:'#5D87D8', terms:[] },
+        { id:'seed-t1-8', name:'Biological Explanations', color:'#9A5DD9', terms:[] },
+        { id:'seed-t1-9', name:'Psychodynamic Explanations', color:'#D75DD6', terms:[] }
+      ]},
+      { id:'seed-b2', name:'Research Methods', cover: COVER_2, topics:[
+        { id:'seed-t2-1', name:'Experimental Method', color:'#D84C5E', terms:[] },
+        { id:'seed-t2-2', name:'Variables & Controls', color:'#D8714B', terms:[] },
+        { id:'seed-t2-3', name:'Validity & Reliability', color:'#CC961D', terms:[] },
+        { id:'seed-t2-4', name:'Sampling Methods', color:'#AEAD19', terms:[] },
+        { id:'seed-t2-5', name:'Case Studies', color:'#87BF53', terms:[] },
+        { id:'seed-t2-6', name:'Experimental Designs', color:'#43BF75', terms:[] },
+        { id:'seed-t2-7', name:'Ethical Guidelines', color:'#49ABAE', terms:[] },
+        { id:'seed-t2-8', name:'Observational Designs', color:'#09A0C5', terms:[] },
+        { id:'seed-t2-9', name:'Questionnaires & Interviews', color:'#5D87D8', terms:[] },
+        { id:'seed-t2-10', name:'Data Analysis', color:'#9A5DD9', terms:[] },
+        { id:'seed-t2-11', name:'Data Presentation', color:'#D75DD6', terms:[] }
+      ]}
+    ]
+  };
+
+  var data = null;
+  var usingExamples = false;
+  var nav = {view:'home'};
+  var sessionStats = {asked:0, correct:0};
+
+  function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
+
+  function dismissSplash(){
+    var el = document.getElementById('splash');
+    if(!el) return;
+    el.classList.add('hide');
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 350);
+  }
+  window.dismissSplash = dismissSplash;
+
+  function migrateTopics(d){
+    (d.booklets||[]).forEach(function(b){
+      if(!b.topics && b.packs){ b.topics = b.packs; delete b.packs; }
+      if(!b.topics) b.topics = [];
+    });
+    return d;
+  }
+
+  function normName(s){ return (s||'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+
+  function colorForTopicName(name){
+    var n = normName(name);
+    if(n.indexOf('features')!==-1) return '#D84C5E';
+    if(n.indexOf('multistore')!==-1) return '#D8714B';
+    var loose = null;
+    for(var bi=0; bi<seed.booklets.length; bi++){
+      var topics = seed.booklets[bi].topics;
+      for(var ti=0; ti<topics.length; ti++){
+        var t = topics[ti];
+        var tn = normName(t.name);
+        if(tn === n) return t.color;
+        if(!loose && n.length>3 && tn.length>3 && (n.indexOf(tn)!==-1 || tn.indexOf(n)!==-1)){
+          loose = t.color;
+        }
+      }
+    }
+    return loose;
+  }
+
+  var curriculumFill = {
+    'Research Methods': {
+      'Experimental Method': [
+        {term:'Experiment', def:'A method of investigating the effect of one variable on another variable, under controlled conditions.'},
+        {term:'Independent variable (IV)', def:'The variable that is manipulated; may have two or more conditions or levels.'},
+        {term:'Dependent variable (DV)', def:'A variable that is measured.'},
+        {term:'Operationalised', def:'Defining a variable or behavioural category so it can be accurately measured or observed.'},
+        {term:'Aim', def:'The purpose of the research.'}
+      ],
+      'Experimental Designs': [
+        {term:'Experimental design', def:'A way of assigning participants to different conditions or levels in an experiment.'},
+        {term:'Repeated measures', def:'The same participants take part in each condition of an experiment; participants experience all of the levels of the independent variable.'},
+        {term:'Counterbalancing', def:'Changing the order in which participants experience the different conditions, to reduce the impact of extraneous variables in an experiment.'},
+        {term:'Independent measures', def:'Different participants take part in each condition of an experiment; participants experience only one of the levels of the independent variable.'},
+        {term:'Random allocation', def:'Assignment of participants to different conditions in an experiment, so that each participant has an equal chance of being assigned to any particular condition.'},
+        {term:'Experimental conditions', def:'Levels of the independent variable that are manipulated in an experiment.'},
+        {term:'Experimental groups', def:'Participants who experience the experimental condition(s).'},
+        {term:'Control groups', def:'Participants who do not experience the experimental condition(s) and are used as a comparison group.'},
+        {term:'Extraneous variable', def:'A variable, other than the independent variable, that can have an impact on the dependent variable in an experiment.'}
+      ],
+      'Variables & Controls': [
+        {term:'Control', def:'Step(s) taken by researcher to reduce or keep the impact of extraneous variable(s) constant.'}
+      ],
+      'Observational Designs': [
+        {term:'Observation', def:'A method of collecting data by watching participants.'},
+        {term:'Structured observation', def:'Observing a fixed set of behaviours that the researcher selects in advance.'},
+        {term:'Behavioural categories', def:'Specific activities recorded in a structured observation.'},
+        {term:'Unstructured observation', def:'Observing a complete range of possible behaviours that the researcher does not select in advance.'},
+        {term:'Covert observation', def:'The role of observer is not known or obvious to the participants, as the observers are hidden or disguised.'},
+        {term:'Overt observation', def:'The role of observer is obvious to the participants and the participants know that they are being observed.'}
+      ],
+      'Questionnaires & Interviews': [
+        {term:'Questionnaire', def:'A method of collecting data by asking written questions to participants.'},
+        {term:'Interview', def:'A method of collecting data by asking verbal questions to participants.'},
+        {term:'Open questions', def:'Questions that require detailed answers in participants’ own words; no answer choices are given to participants.'},
+        {term:'Closed questions', def:'Questions with a fixed set of possible responses.'}
+      ],
+      'Case Studies': [
+        {term:'Case study', def:'An in-depth investigation of a single individual, group, or event.'}
+      ],
+      'Sampling Methods': [
+        {term:'Population', def:'A group of people with one or more characteristics in common, from which a sample is selected.'},
+        {term:'Sample', def:'A group of people selected to represent the population in research.'},
+        {term:'Sampling technique', def:'The method used to select research participants from the population.'},
+        {term:'Opportunity sample', def:'Participants are selected because they are available at the time of research.'},
+        {term:'Volunteer sample', def:'Participants choose to take part in research by responding to an invitation to participate.'}
+      ],
+      'Validity & Reliability': [
+        {term:'Validity', def:'Extent to which the researcher is investigating what they aimed to investigate.'},
+        {term:'Subjectivity', def:'Impacted by personal opinions and feelings; biased.'},
+        {term:'Objectivity', def:'Not impacted by personal opinions and feelings; unbiased.'},
+        {term:'Reliability', def:'Consistency of procedure or measures used to collect data in research.'},
+        {term:'Inter-rater reliability', def:'Consistency and agreement between raters judging the same responses.'},
+        {term:'Inter-observer reliability', def:'Consistency and agreement between observers observing the same behaviours.'}
+      ],
+      'Ethical Guidelines': [
+        {term:'Ethical guidelines', def:'General rules that researchers need to follow to protect the rights and wellbeing of the participants.'},
+        {term:'Consent / valid consent', def:'Voluntary agreement to participate in research (including informed consent).'},
+        {term:'Debriefing', def:'Providing full information about the research to participants once data are collected; used to reduce any impacts of deception.'},
+        {term:'Confidentiality', def:'Protecting personal information of participants by keeping their data anonymous.'},
+        {term:'Avoiding deception', def:'Avoiding intentionally giving wrong or incomplete information to participants.'},
+        {term:'Right to withdraw', def:'Participants are aware they can leave the research at any time.'},
+        {term:'Privacy', def:'Respecting participants’ personal space, refraining from making participants reveal unnecessary personal details.'},
+        {term:'Minimising harm', def:'Participants are not exposed to any greater physical or psychological risk than participants may experience in their daily life (including maximising benefit).'}
+      ]
+    }
+  };
+
+  function fillCurriculum(d){
+    Object.keys(curriculumFill).forEach(function(bookletName){
+      var bn = normName(bookletName);
+      var b = null;
+      (d.booklets||[]).forEach(function(bb){ if(normName(bb.name) === bn) b = bb; });
+      if(!b) return;
+      var topicsFill = curriculumFill[bookletName];
+      Object.keys(topicsFill).forEach(function(topicName){
+        var tn = normName(topicName);
+        var t = null;
+        (b.topics||[]).forEach(function(tt){ if(normName(tt.name) === tn) t = tt; });
+        if(!t) return;
+        var existing = {};
+        t.terms.forEach(function(term){ existing[normName(term.term)] = true; });
+        topicsFill[topicName].forEach(function(entry){
+          if(existing[normName(entry.term)]) return;
+          t.terms.push({term:entry.term, def:entry.def});
+          existing[normName(entry.term)] = true;
+        });
+      });
+    });
+    return d;
+  }
+
+  function relocateTerm(d, bookletName, fromTopicName, toTopicName, termName){
+    var bn = normName(bookletName);
+    var b = null;
+    (d.booklets||[]).forEach(function(bb){ if(normName(bb.name) === bn) b = bb; });
+    if(!b) return d;
+    var tn1 = normName(fromTopicName), tn2 = normName(toTopicName);
+    var fromT = null, toT = null;
+    (b.topics||[]).forEach(function(tt){
+      if(normName(tt.name) === tn1) fromT = tt;
+      if(normName(tt.name) === tn2) toT = tt;
+    });
+    if(!fromT || !toT) return d;
+    var target = normName(termName);
+    var idx = -1;
+    for(var i=0;i<fromT.terms.length;i++){
+      if(normName(fromT.terms[i].term) === target){ idx = i; break; }
+    }
+    if(idx === -1) return d;
+    var moved = fromT.terms.splice(idx,1)[0];
+    var already = toT.terms.some(function(t){ return normName(t.term) === target; });
+    if(!already) toT.terms.push(moved);
+    return d;
+  }
+
+  function buildOriginalData(){
+    return fillCurriculum(JSON.parse(JSON.stringify(seed)));
+  }
+
+  function mergeOriginalInto(target, original){
+    original.booklets.forEach(function(ob){
+      var bn = normName(ob.name);
+      var tb = null;
+      target.booklets.forEach(function(bb){ if(normName(bb.name) === bn) tb = bb; });
+      if(!tb){
+        target.booklets.push(JSON.parse(JSON.stringify(ob)));
+        return;
+      }
+      ob.topics.forEach(function(ot){
+        var tn = normName(ot.name);
+        var tt = null;
+        tb.topics.forEach(function(x){ if(normName(x.name) === tn) tt = x; });
+        if(!tt){
+          tb.topics.push(JSON.parse(JSON.stringify(ot)));
+          return;
+        }
+        var existing = {};
+        tt.terms.forEach(function(term){ existing[normName(term.term)] = true; });
+        ot.terms.forEach(function(entry){
+          if(existing[normName(entry.term)]) return;
+          tt.terms.push({term:entry.term, def:entry.def});
+          existing[normName(entry.term)] = true;
+        });
+      });
+    });
+    return target;
+  }
+
+  function restoreOriginal(){
+    mergeOriginalInto(data, buildOriginalData());
+    persist();
+    renderApp();
+  }
+  window.restoreOriginal = restoreOriginal;
+
+  function applyKnownColors(d){
+    (d.booklets||[]).forEach(function(b){
+      (b.topics||[]).forEach(function(t){
+        var c = colorForTopicName(t.name);
+        if(c) t.color = c;
+      });
+    });
+    return d;
+  }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(V2_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && Array.isArray(parsed.booklets)){
+          data = applyKnownColors(migrateTopics(parsed));
+          relocateTerm(data, 'Research Methods', 'Experimental Designs', 'Variables & Controls', 'Control');
+          usingExamples = false;
+          persist();
+          return;
+        }
+      }
+    }catch(e){}
+    try{
+      var oldRaw = localStorage.getItem(V1_KEY);
+      if(oldRaw){
+        var oldTerms = JSON.parse(oldRaw);
+        if(Array.isArray(oldTerms) && oldTerms.length){
+          data = { booklets:[ { id:uid('b'), name:'My Words', topics:[ { id:uid('t'), name:'Imported', terms:oldTerms } ] } ] };
+          usingExamples = false;
+          persist();
+          localStorage.removeItem(V1_KEY);
+          return;
+        }
+      }
+    }catch(e){}
+    data = fillCurriculum(JSON.parse(JSON.stringify(seed)));
+    usingExamples = true;
+  }
+
+  function persist(){
+    try{ localStorage.setItem(V2_KEY, JSON.stringify(data)); }catch(e){}
+    usingExamples = false;
+  }
+
+  function ensureReal(){
+    if(usingExamples){ data = {booklets:[]}; usingExamples = false; }
+  }
+
+  function findBooklet(id){
+    for(var i=0;i<data.booklets.length;i++) if(data.booklets[i].id===id) return data.booklets[i];
+    return null;
+  }
+  function findTopic(bId,tId){
+    var b = findBooklet(bId);
+    if(!b) return null;
+    for(var i=0;i<b.topics.length;i++) if(b.topics[i].id===tId) return b.topics[i];
+    return null;
+  }
+
+  function escapeHtml(s){
+    return (s||'').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  /* ---------- similarity ---------- */
+  function normalize(s){
+    return (s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  }
+  var STOP = {a:1,an:1,the:1,of:1,is:1,to:1,and:1,in:1,that:1,it:1,as:1,for:1,on:1,with:1,this:1,are:1,be:1,or:1,by:1,was:1,at:1,from:1};
+  function tokens(s){
+    return normalize(s).split(' ').filter(function(w){return w && !STOP[w];});
+  }
+  function jaccard(a,b){
+    var ta = tokens(a), tb = tokens(b);
+    if(!ta.length && !tb.length) return 1;
+    var sa = {}; ta.forEach(function(w){sa[w]=1;});
+    var sb = {}; tb.forEach(function(w){sb[w]=1;});
+    var inter=0, keys=Object.keys(sa);
+    keys.forEach(function(w){ if(sb[w]) inter++; });
+    var union = new Set(keys.concat(Object.keys(sb))).size;
+    return union ? inter/union : 0;
+  }
+  function levRatio(a,b){
+    var sa = normalize(a), sb = normalize(b);
+    var m = sa.length, n = sb.length;
+    if(!m && !n) return 1;
+    if(!m || !n) return 0;
+    var prev = new Array(n+1), cur = new Array(n+1);
+    for(var j=0;j<=n;j++) prev[j]=j;
+    for(var i=1;i<=m;i++){
+      cur[0]=i;
+      for(var j2=1;j2<=n;j2++){
+        var cost = sa[i-1]===sb[j2-1] ? 0 : 1;
+        cur[j2] = Math.min(prev[j2]+1, cur[j2-1]+1, prev[j2-1]+cost);
+      }
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    var dist = prev[n];
+    return 1 - dist/Math.max(m,n);
+  }
+  function similarity(a,b){
+    var j = jaccard(a,b), l = levRatio(a,b);
+    return Math.max(0, Math.min(1, j*0.7 + l*0.3));
+  }
+  function band(score){
+    if(score >= 0.6) return {label:'Correct', cls:'good'};
+    if(score >= 0.35) return {label:'Close enough', cls:'warn'};
+    return {label:'Not quite', cls:'bad'};
+  }
+
+  /* ---------- exam ambience: synthesized quiet classroom noise ---------- */
+  var audioCtx = null, ambNoise = null, ambGain = null, ambPlaying = false;
+
+  function makeRoomNoiseBuffer(ctx, seconds){
+    var len = Math.floor(ctx.sampleRate * seconds);
+    var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    var lastOut = 0;
+    for(var i=0;i<len;i++){
+      var white = Math.random()*2 - 1;
+      lastOut = (lastOut + (0.02*white)) / 1.02;
+      data[i] = lastOut * 3.2;
+    }
+    return buffer;
+  }
+
+  function startAmbience(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 850;
+    ambGain = audioCtx.createGain();
+    ambGain.gain.value = 0;
+    ambNoise = audioCtx.createBufferSource();
+    ambNoise.buffer = makeRoomNoiseBuffer(audioCtx, 4);
+    ambNoise.loop = true;
+    ambNoise.connect(filter);
+    filter.connect(ambGain);
+    ambGain.connect(audioCtx.destination);
+    ambNoise.start();
+    ambGain.gain.linearRampToValueAtTime(0.16, audioCtx.currentTime + 0.9);
+    ambPlaying = true;
+  }
+
+  function stopAmbience(){
+    if(!ambPlaying || !ambGain || !audioCtx) return;
+    ambGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+    var src = ambNoise;
+    setTimeout(function(){ try{ src.stop(); }catch(e){} }, 600);
+    ambPlaying = false;
+  }
+
+  function toggleAmbience(){
+    if(ambPlaying) stopAmbience(); else startAmbience();
+    var btn = document.getElementById('ambienceBtn');
+    if(btn){
+      btn.classList.toggle('playing', ambPlaying);
+      btn.innerHTML = ambPlaying
+        ? '<span class="amb-dot"></span> Stop ambience'
+        : '🎧 Play exam ambience';
+    }
+  }
+  window.toggleAmbience = toggleAmbience;
+
+  /* ---------- navigation ---------- */
+  function goHome(){ nav = {view:'home'}; renderApp(); }
+  function openDataset(){ nav = {view:'dataset'}; renderApp(); }
+  window.openDataset = openDataset;
+  function openBooklet(bId){ nav = {view:'booklet', b:bId}; renderApp(); }
+  function openTopic(bId,tId){ nav = {view:'topic', b:bId, t:tId, mode:'study', studyIdx:null, studyOrder:null, studyPos:0, known:0, checked:false}; renderApp(); }
+
+  function openBookletStudy(bId){
+    var b = findBooklet(bId);
+    if(!b) return;
+    var pool = [];
+    b.topics.forEach(function(t, i){
+      var color = colorForTopicName(t.name) || t.color || ('var(--tag-'+((i%TAGN)+1)+')');
+      t.terms.forEach(function(term){
+        pool.push({term:term.term, def:term.def, topicName:t.name, color:color});
+      });
+    });
+    nav = {view:'bookletStudy', b:bId, pool:pool, studyIdx:null, studyOrder:null, studyPos:0, known:0, checked:false};
+    renderApp();
+  }
+  window.openBookletStudy = openBookletStudy;
+  window.goHome = goHome;
+  window.openBooklet = openBooklet;
+  window.openTopic = openTopic;
+
+  function setTopicMode(m){
+    nav.mode = m;
+    if(m==='study'){ nav.studyIdx = null; nav.studyOrder = null; nav.studyPos = 0; nav.known = 0; nav.checked = false; }
+    renderApp();
+  }
+
+  function replaySession(){
+    nav.studyIdx = null; nav.studyOrder = null; nav.studyPos = 0; nav.known = 0; nav.checked = false;
+    renderApp();
+  }
+  window.replaySession = replaySession;
+
+  function replayBookletSession(){
+    nav.studyIdx = null; nav.studyOrder = null; nav.studyPos = 0; nav.known = 0; nav.checked = false;
+    renderApp();
+  }
+  window.replayBookletSession = replayBookletSession;
+  window.setTopicMode = setTopicMode;
+
+  /* ---------- delete with arm/confirm (no browser dialogs allowed) ---------- */
+  function handleDelete(btn, kind, bId, tId){
+    if(btn.dataset.armed === '1'){
+      if(kind==='booklet'){
+        data.booklets = data.booklets.filter(function(b){ return b.id !== bId; });
+        if(nav.b === bId) nav = {view:'home'};
+      } else {
+        var b = findBooklet(bId);
+        if(b) b.topics = b.topics.filter(function(t){ return t.id !== tId; });
+        if(nav.view==='topic' && nav.t === tId) nav = {view:'booklet', b:bId};
+      }
+      persist();
+      renderApp();
+      return;
+    }
+    btn.dataset.armed = '1';
+    btn.textContent = '?';
+    btn.title = 'Click again to delete';
+    btn.classList.add('arm');
+    setTimeout(function(){
+      if(btn.dataset.armed === '1'){
+        btn.dataset.armed = '0';
+        btn.textContent = '✕';
+        btn.classList.remove('arm');
+      }
+    }, 2500);
+  }
+  window.handleDelete = handleDelete;
+
+  /* ---------- rename ---------- */
+  function startRename(kind, bId, tId){
+    var obj = kind==='booklet' ? findBooklet(bId) : findTopic(bId,tId);
+    if(!obj) return;
+    var elId = kind==='booklet' ? ('booklet-title-'+bId) : ('topic-title-'+tId);
+    var span = document.getElementById(elId);
+    if(!span) return;
+    var input = document.createElement('input');
+    input.value = obj.name;
+    input.className = kind==='booklet' ? 'b-title-input' : 'p-title-input';
+    span.replaceWith(input);
+    input.focus();
+    input.select();
+    var done = false;
+    function commit(){
+      if(done) return; done = true;
+      var v = input.value.trim();
+      if(v) obj.name = v;
+      persist();
+      renderApp();
+    }
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', function(e){
+      if(e.key==='Enter'){ e.preventDefault(); input.blur(); }
+      if(e.key==='Escape'){ done = true; renderApp(); }
+    });
+  }
+  window.startRename = startRename;
+
+  /* ---------- add booklet / topic ---------- */
+  function addBooklet(){
+    var input = document.getElementById('newBookletName');
+    var name = input.value.trim();
+    if(!name) return;
+    ensureReal();
+    data.booklets.push({ id:uid('b'), name:name, cover:null, topics:[] });
+    persist();
+    renderApp();
+  }
+  window.addBooklet = addBooklet;
+
+  function addTopic(bId){
+    var input = document.getElementById('newTopicName');
+    var name = input.value.trim();
+    if(!name) return;
+    var b = findBooklet(bId);
+    if(!b) return;
+    b.topics.push({ id:uid('t'), name:name, terms:[] });
+    persist();
+    renderApp();
+  }
+  window.addTopic = addTopic;
+
+  function onNewKey(e, fn, arg){
+    if(e.key === 'Enter'){ e.preventDefault(); fn(arg); }
+  }
+  window.onNewKey = onNewKey;
+
+  function bookletAccent(b){
+    if(!b) return null;
+    if(b.cover === COVER_1) return '#713692';
+    if(b.cover === COVER_2) return '#93841F';
+    return null;
+  }
+
+  /* ---------- render: breadcrumb ---------- */
+  function renderBreadcrumb(){
+    var el = document.getElementById('breadcrumb');
+    if(nav.view==='home'){ el.innerHTML = ''; return; }
+    var parts = ['<a onclick="goHome()">Home</a>'];
+    if(nav.view==='dataset'){
+      parts.push('<span class="sep">/</span><span class="here">Full dataset</span>');
+      el.innerHTML = parts.join('');
+      return;
+    }
+    var b = findBooklet(nav.b);
+    if(!b){ goHome(); return; }
+    var accent = bookletAccent(b);
+    var accentStyle = accent ? ' style="color:'+accent+'"' : '';
+    if(nav.view==='topic'){
+      parts.push('<span class="sep">/</span><a'+accentStyle+' onclick="openBooklet(\''+b.id+'\')">'+escapeHtml(b.name)+'</a>');
+      var t = findTopic(nav.b, nav.t);
+      var topicColor = t ? (colorForTopicName(t.name) || t.color) : null;
+      var topicStyle = topicColor ? ' style="color:'+topicColor+'"' : '';
+      parts.push('<span class="sep">/</span><span class="here"'+topicStyle+'>'+escapeHtml(t ? t.name : '')+'</span>');
+    } else if(nav.view==='bookletStudy'){
+      parts.push('<span class="sep">/</span><a'+accentStyle+' onclick="openBooklet(\''+b.id+'\')">'+escapeHtml(b.name)+'</a>');
+      parts.push('<span class="sep">/</span><span class="here">Test all</span>');
+    } else {
+      parts.push('<span class="sep">/</span><span class="here"'+accentStyle+'>'+escapeHtml(b.name)+'</span>');
+    }
+    el.innerHTML = parts.join('');
+  }
+
+  /* ---------- render: home (bookshelf) ---------- */
+  function renderHome(){
+    var app = document.getElementById('app');
+    var html = '';
+    if(data.booklets.length){
+      html += '<div class="grid-books">';
+      data.booklets.forEach(function(b, i){
+        var words = b.topics.reduce(function(n,t){ return n + t.terms.length; }, 0);
+        html +=
+          '<div class="booklet-card" style="--tag-color:var(--tag-'+((i%TAGN)+1)+')" onclick="openBooklet(\''+b.id+'\')">'+
+            (b.cover ? '<img src="'+b.cover+'" alt="">' : '')+
+            '<div class="cover-fade"></div>'+
+            '<button class="icon-btn edit" onclick="event.stopPropagation();startRename(\'booklet\',\''+b.id+'\')" aria-label="Rename booklet">✎</button>'+
+            '<button class="icon-btn del" onclick="event.stopPropagation();handleDelete(this,\'booklet\',\''+b.id+'\')" aria-label="Delete booklet">✕</button>'+
+            '<div class="b-title-wrap">'+
+              '<span class="b-title" id="booklet-title-'+b.id+'">'+escapeHtml(b.name)+'</span>'+
+              '<div class="b-meta">'+b.topics.length+' topic'+(b.topics.length===1?'':'s')+' &middot; '+words+' word'+(words===1?'':'s')+'</div>'+
+            '</div>'+
+          '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<p class="empty">No booklets yet &mdash; add one below to get started.</p>';
+    }
+    html +=
+      '<div class="newrow">'+
+        '<input id="newBookletName" placeholder="New booklet name&hellip;" onkeydown="onNewKey(event,addBooklet)">'+
+        '<button class="btn primary" onclick="addBooklet()">+ Add booklet</button>'+
+      '</div>';
+    html += '<div class="row view-dataset-row">'+
+      '<button class="btn ghost" onclick="openDataset()">📊 View full dataset</button>'+
+      '<button class="btn ghost" onclick="restoreOriginal()">♻️ Restore original dataset</button>'+
+    '</div>';
+    html +=
+      '<div class="amb-bar">'+
+        '<div class="amb-inner">'+
+          '<div class="amb-caption">quiet classroom white noise to simulate exam conditions and create retrieval clues for your memory</div>'+
+          '<button id="ambienceBtn" class="amb-btn'+(ambPlaying?' playing':'')+'" onclick="toggleAmbience()">'+
+            (ambPlaying ? '<span class="amb-dot"></span> Stop ambience' : '🎧 Play exam ambience')+
+          '</button>'+
+        '</div>'+
+      '</div>';
+    app.innerHTML = html;
+  }
+
+  /* ---------- render: booklet-wide study (test all topics) ---------- */
+  function pickBookletTerm(){
+    if(!nav.pool.length){ nav.studyIdx = null; return; }
+    if(!nav.studyOrder || nav.studyOrder.length !== nav.pool.length){
+      var idxs = nav.pool.map(function(_,i){ return i; });
+      for(var i=idxs.length-1;i>0;i--){
+        var j = Math.floor(Math.random()*(i+1));
+        var tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+      }
+      nav.studyOrder = idxs;
+      nav.studyPos = 0;
+      nav.known = 0;
+    }
+  }
+
+  function renderBookletStudy(){
+    var app = document.getElementById('app');
+    var b = findBooklet(nav.b);
+    if(!b){ goHome(); return; }
+    if(!nav.pool.length){
+      app.innerHTML = '<div class="card"><p class="empty">No words in this booklet yet.</p></div>';
+      updateStats();
+      return;
+    }
+    pickBookletTerm();
+    if(nav.studyPos >= nav.studyOrder.length){
+      renderBookletComplete(b);
+      return;
+    }
+    nav.studyIdx = nav.studyOrder[nav.studyPos];
+    var item = nav.pool[nav.studyIdx];
+    nav.checked = false;
+    app.innerHTML =
+      '<div class="card">'+
+        '<p class="study-progress">Term '+(nav.studyPos+1)+' of '+nav.pool.length+' &middot; Known '+nav.known+'</p>'+
+        '<p class="eyebrow" style="margin-bottom:4px;color:'+item.color+'">'+escapeHtml(item.topicName)+'</p>'+
+        '<p class="term-display">'+escapeHtml(item.term)+'</p>'+
+        '<textarea id="answerBox" placeholder="Type your definition&hellip;" autocomplete="off"></textarea>'+
+        '<div class="row">'+
+          '<button class="btn primary" id="checkBtn" onclick="checkBookletAnswer()">Check</button>'+
+          '<button class="btn ghost" onclick="revealBookletAnswer()">Show answer</button>'+
+          '<button class="btn ghost" onclick="nextBookletTerm()">Skip</button>'+
+        '</div>'+
+        '<div class="feedback" id="feedback"></div>'+
+      '</div>';
+    document.getElementById('answerBox').focus();
+    updateStats();
+  }
+
+  function checkBookletAnswer(){
+    if(nav.checked) return;
+    var item = nav.pool[nav.studyIdx];
+    var box = document.getElementById('answerBox');
+    var userAns = box.value.trim();
+    var fb = document.getElementById('feedback');
+    if(!userAns){
+      fb.className = 'feedback show warn';
+      fb.innerHTML = '<div class="verdict warn">Type a definition first</div>';
+      return;
+    }
+    var score = similarity(userAns, item.def);
+    var b = band(score);
+    var pct = Math.round(score*100);
+    sessionStats.asked++;
+    if(b.cls === 'good'){ sessionStats.correct++; nav.known++; }
+    nav.checked = true;
+    document.getElementById('checkBtn').disabled = true;
+    fb.className = 'feedback show ' + b.cls;
+    fb.innerHTML =
+      '<div class="verdict '+b.cls+'">'+b.label+' <span class="score">'+pct+'% match</span></div>'+
+      '<div class="meter" style="color:var(--'+(b.cls==='good'?'good':b.cls==='warn'?'warn':'bad')+')"><span style="width:'+pct+'%"></span></div>'+
+      '<div class="answer"><b>Actual definition:</b> '+escapeHtml(item.def)+'</div>';
+    updateStats();
+    var row = fb.parentElement.querySelector('.row');
+    var next = document.createElement('button');
+    next.className = 'btn primary';
+    next.textContent = 'Next term';
+    next.onclick = nextBookletTerm;
+    row.appendChild(next);
+  }
+  window.checkBookletAnswer = checkBookletAnswer;
+
+  function revealBookletAnswer(){
+    if(nav.checked) return;
+    var item = nav.pool[nav.studyIdx];
+    nav.checked = true;
+    document.getElementById('checkBtn').disabled = true;
+    var fb = document.getElementById('feedback');
+    fb.className = 'feedback show warn';
+    fb.innerHTML = '<div class="verdict warn">Revealed</div><div class="answer"><b>Actual definition:</b> '+escapeHtml(item.def)+'</div>';
+    var row = fb.parentElement.querySelector('.row');
+    var next = document.createElement('button');
+    next.className = 'btn primary';
+    next.textContent = 'Next term';
+    next.onclick = nextBookletTerm;
+    row.appendChild(next);
+  }
+  window.revealBookletAnswer = revealBookletAnswer;
+
+  function nextBookletTerm(){
+    nav.studyPos++;
+    renderBookletStudy();
+  }
+  window.nextBookletTerm = nextBookletTerm;
+
+  function renderBookletComplete(b){
+    var app = document.getElementById('app');
+    var total = nav.pool.length;
+    var color = bookletAccent(b) || 'var(--accent)';
+    var pieces = '';
+    for(var i=0;i<40;i++){
+      var left = (Math.random()*100).toFixed(1);
+      var delay = (Math.random()*0.5).toFixed(2);
+      var dur = (1.1 + Math.random()*1.0).toFixed(2);
+      var rot = Math.floor(Math.random()*360);
+      var size = (6 + Math.random()*5).toFixed(0);
+      pieces += '<span class="confetti-piece" style="left:'+left+'%;width:'+size+'px;height:'+(size*1.6)+'px;'+
+        'animation-delay:'+delay+'s;animation-duration:'+dur+'s;background:'+color+';transform:rotate('+rot+'deg)"></span>';
+    }
+    app.innerHTML =
+      '<div class="card" style="text-align:center;position:relative;overflow:hidden">'+
+        '<div class="confetti-wrap">'+pieces+'</div>'+
+        '<p class="eyebrow" style="margin-bottom:14px">Booklet complete</p>'+
+        '<p class="complete-score">'+nav.known+' / '+total+' known</p>'+
+        '<p class="complete-sub">You went through every topic in '+escapeHtml(b.name)+'.</p>'+
+        '<div class="row" style="justify-content:center">'+
+          '<button class="btn primary" onclick="replayBookletSession()">↻ Replay</button>'+
+          '<button class="btn ghost" onclick="openBooklet(\''+b.id+'\')">Back to topics</button>'+
+        '</div>'+
+      '</div>';
+    updateStats();
+  }
+
+  /* ---------- render: full dataset (spreadsheet) ---------- */
+  function renderDataset(){
+    var app = document.getElementById('app');
+    var rows = '';
+    data.booklets.forEach(function(b){
+      b.topics.forEach(function(t, i){
+        var tagColor = colorForTopicName(t.name) || t.color || ('var(--tag-'+((i%TAGN)+1)+')');
+        rows += '<tr class="dataset-group-row" style="background:'+tagColor+'"><td colspan="3">'+escapeHtml(b.name)+' &rsaquo; '+escapeHtml(t.name)+
+          '<button class="dataset-add" onclick="addDatasetTerm(\''+b.id+'\',\''+t.id+'\')">+ Add word</button></td></tr>';
+        if(!t.terms.length){
+          rows += '<tr class="dataset-term-row" style="--row-color:'+tagColor+'"><td colspan="3" class="dataset-empty-row">No words in this topic yet.</td></tr>';
+        }
+        t.terms.forEach(function(term, ti){
+          rows +=
+            '<tr class="dataset-term-row" style="--row-color:'+tagColor+'">'+
+              '<td><input value="'+escapeHtml(term.term)+'" oninput="updateDatasetTerm(\''+b.id+'\',\''+t.id+'\','+ti+',\'term\',this.value)" placeholder="Term"></td>'+
+              '<td><textarea oninput="updateDatasetTerm(\''+b.id+'\',\''+t.id+'\','+ti+',\'def\',this.value)" placeholder="Definition">'+escapeHtml(term.def)+'</textarea></td>'+
+              '<td><button class="del" onclick="removeDatasetTerm(\''+b.id+'\',\''+t.id+'\','+ti+')" aria-label="Remove">✕</button></td>'+
+            '</tr>';
+        });
+      });
+    });
+    var html = '<div class="row view-dataset-row"><button class="btn ghost" onclick="restoreOriginal()">♻️ Restore original dataset</button></div>';
+    if(!rows){
+      html += '<div class="dataset-wrap"><p class="dataset-empty">No booklets yet &mdash; go back and add one.</p></div>';
+    } else {
+      html +=
+        '<div class="dataset-wrap"><table class="dataset-table">'+
+          '<thead><tr><th style="width:32%">Term</th><th>Definition</th><th style="width:36px"></th></tr></thead>'+
+          '<tbody>'+rows+'</tbody>'+
+        '</table></div>';
+    }
+    app.innerHTML = html;
+  }
+
+  function updateDatasetTerm(bId, tId, i, field, value){
+    var topic = findTopic(bId, tId);
+    if(!topic || !topic.terms[i]) return;
+    topic.terms[i][field] = value;
+    persist();
+  }
+  window.updateDatasetTerm = updateDatasetTerm;
+
+  function removeDatasetTerm(bId, tId, i){
+    var topic = findTopic(bId, tId);
+    if(!topic) return;
+    topic.terms.splice(i, 1);
+    persist();
+    renderDataset();
+  }
+  window.removeDatasetTerm = removeDatasetTerm;
+
+  function addDatasetTerm(bId, tId){
+    var topic = findTopic(bId, tId);
+    if(!topic) return;
+    topic.terms.push({term:'', def:''});
+    persist();
+    renderDataset();
+  }
+  window.addDatasetTerm = addDatasetTerm;
+
+  /* ---------- render: booklet (topics) ---------- */
+  function renderBooklet(){
+    var app = document.getElementById('app');
+    var b = findBooklet(nav.b);
+    if(!b){ goHome(); return; }
+    var html = '<p class="eyebrow">Topics inside <b>'+escapeHtml(b.name)+'</b> &mdash; each one holds its own keyword list.</p>';
+    var totalWords = b.topics.reduce(function(n,t){ return n + t.terms.length; }, 0);
+    if(totalWords){
+      html += '<div class="row" style="margin-bottom:18px"><button class="btn primary" onclick="openBookletStudy(\''+b.id+'\')">🔀 Test all topics</button></div>';
+    }
+    if(b.topics.length){
+      html += '<div class="grid">';
+      b.topics.forEach(function(t, i){
+        var tagColor = colorForTopicName(t.name) || t.color || ('var(--tag-'+((i%TAGN)+1)+')');
+        html +=
+          '<div class="topic-card" style="--tag-color:'+tagColor+'" onclick="openTopic(\''+b.id+'\',\''+t.id+'\')">'+
+            '<button class="icon-chip edit" onclick="event.stopPropagation();startRename(\'topic\',\''+b.id+'\',\''+t.id+'\')" aria-label="Rename topic">✎</button>'+
+            '<button class="icon-chip del" onclick="event.stopPropagation();handleDelete(this,\'topic\',\''+b.id+'\',\''+t.id+'\')" aria-label="Delete topic">✕</button>'+
+            '<span class="p-title" id="topic-title-'+t.id+'">'+escapeHtml(t.name)+'</span>'+
+            '<div class="p-meta">'+t.terms.length+' word'+(t.terms.length===1?'':'s')+'</div>'+
+          '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<p class="empty">No topics in this booklet yet &mdash; add one below.</p>';
+    }
+    html +=
+      '<div class="newrow">'+
+        '<input id="newTopicName" placeholder="New topic name&hellip;" onkeydown="onNewKey(event,addTopic,\''+b.id+'\')">'+
+        '<button class="btn primary" onclick="addTopic(\''+b.id+'\')">+ Add topic</button>'+
+      '</div>';
+    app.innerHTML = html;
+  }
+
+  /* ---------- render: topic (study / edit) ---------- */
+  function renderTopic(){
+    var app = document.getElementById('app');
+    var topic = findTopic(nav.b, nav.t);
+    if(!topic){ openBooklet(nav.b); return; }
+    var html =
+      '<div class="nav">'+
+        '<button class="'+(nav.mode==='study'?'active':'')+'" onclick="setTopicMode(\'study\')">Study</button>'+
+        '<button class="'+(nav.mode==='manage'?'active':'')+'" onclick="setTopicMode(\'manage\')">Edit list</button>'+
+      '</div>'+
+      '<div id="topicBody"></div>';
+    app.innerHTML = html;
+    if(nav.mode==='study') renderStudy(topic); else renderManage(topic);
+  }
+
+  function updateStats(){
+    document.getElementById('stats').textContent = sessionStats.asked
+      ? sessionStats.correct + ' / ' + sessionStats.asked + ' correct this session'
+      : '';
+  }
+
+  function pickTerm(topic){
+    if(!topic.terms.length){ nav.studyIdx = null; return; }
+    if(!nav.studyOrder || nav.studyOrder.length !== topic.terms.length){
+      var idxs = topic.terms.map(function(_,i){ return i; });
+      for(var i=idxs.length-1;i>0;i--){
+        var j = Math.floor(Math.random()*(i+1));
+        var tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+      }
+      nav.studyOrder = idxs;
+      nav.studyPos = 0;
+      nav.known = 0;
+    }
+  }
+
+  function topicColorOf(topic){
+    return colorForTopicName(topic.name) || topic.color || 'var(--accent)';
+  }
+
+  function renderSessionComplete(topic){
+    var body = document.getElementById('topicBody');
+    var total = topic.terms.length;
+    var color = topicColorOf(topic);
+    var pieces = '';
+    for(var i=0;i<40;i++){
+      var left = (Math.random()*100).toFixed(1);
+      var delay = (Math.random()*0.5).toFixed(2);
+      var dur = (1.1 + Math.random()*1.0).toFixed(2);
+      var rot = Math.floor(Math.random()*360);
+      var size = (6 + Math.random()*5).toFixed(0);
+      pieces += '<span class="confetti-piece" style="left:'+left+'%;width:'+size+'px;height:'+(size*1.6)+'px;'+
+        'animation-delay:'+delay+'s;animation-duration:'+dur+'s;background:'+color+';transform:rotate('+rot+'deg)"></span>';
+    }
+    body.innerHTML =
+      '<div class="card" style="text-align:center;position:relative;overflow:hidden">'+
+        '<div class="confetti-wrap">'+pieces+'</div>'+
+        '<p class="eyebrow" style="margin-bottom:14px">Session complete</p>'+
+        '<p class="complete-score">'+nav.known+' / '+total+' known</p>'+
+        '<p class="complete-sub">You went through every term in '+escapeHtml(topic.name)+'.</p>'+
+        '<div class="row" style="justify-content:center">'+
+          '<button class="btn primary" onclick="replaySession()">↻ Replay</button>'+
+          '<button class="btn ghost" onclick="setTopicMode(\'manage\')">Edit list</button>'+
+        '</div>'+
+      '</div>';
+  }
+
+  function renderStudy(topic){
+    var body = document.getElementById('topicBody');
+    if(!topic.terms.length){
+      body.innerHTML = '<div class="card"><p class="empty">No words in this topic yet. Add some in Edit list.</p></div>';
+      updateStats();
+      return;
+    }
+    pickTerm(topic);
+    if(nav.studyPos >= nav.studyOrder.length){
+      renderSessionComplete(topic);
+      updateStats();
+      return;
+    }
+    nav.studyIdx = nav.studyOrder[nav.studyPos];
+    var t = topic.terms[nav.studyIdx];
+    nav.checked = false;
+    body.innerHTML =
+      '<div class="card">'+
+        '<p class="study-progress">Term '+(nav.studyPos+1)+' of '+topic.terms.length+' &middot; Known '+nav.known+'</p>'+
+        '<p class="eyebrow" style="margin-bottom:10px">Define this term</p>'+
+        '<p class="term-display">'+escapeHtml(t.term)+'</p>'+
+        '<textarea id="answerBox" placeholder="Type your definition&hellip;" autocomplete="off"></textarea>'+
+        '<div class="row">'+
+          '<button class="btn primary" id="checkBtn" onclick="checkAnswer()">Check</button>'+
+          '<button class="btn ghost" onclick="revealAnswer()">Show answer</button>'+
+          '<button class="btn ghost" onclick="nextTerm()">Skip</button>'+
+        '</div>'+
+        '<div class="feedback" id="feedback"></div>'+
+      '</div>';
+    document.getElementById('answerBox').focus();
+    updateStats();
+  }
+
+  function checkAnswer(){
+    if(nav.checked) return;
+    var topic = findTopic(nav.b, nav.t);
+    var t = topic.terms[nav.studyIdx];
+    var box = document.getElementById('answerBox');
+    var userAns = box.value.trim();
+    var fb = document.getElementById('feedback');
+    if(!userAns){
+      fb.className = 'feedback show warn';
+      fb.innerHTML = '<div class="verdict warn">Type a definition first</div>';
+      return;
+    }
+    var score = similarity(userAns, t.def);
+    var b = band(score);
+    var pct = Math.round(score*100);
+    sessionStats.asked++;
+    if(b.cls === 'good'){ sessionStats.correct++; nav.known++; }
+    nav.checked = true;
+    document.getElementById('checkBtn').disabled = true;
+    fb.className = 'feedback show ' + b.cls;
+    fb.innerHTML =
+      '<div class="verdict '+b.cls+'">'+b.label+' <span class="score">'+pct+'% match</span></div>'+
+      '<div class="meter" style="color:var(--'+(b.cls==='good'?'good':b.cls==='warn'?'warn':'bad')+')"><span style="width:'+pct+'%"></span></div>'+
+      '<div class="answer"><b>Actual definition:</b> '+escapeHtml(t.def)+'</div>';
+    updateStats();
+    var row = fb.parentElement.querySelector('.row');
+    var next = document.createElement('button');
+    next.className = 'btn primary';
+    next.textContent = 'Next term';
+    next.onclick = nextTerm;
+    row.appendChild(next);
+  }
+  window.checkAnswer = checkAnswer;
+
+  function revealAnswer(){
+    if(nav.checked) return;
+    var topic = findTopic(nav.b, nav.t);
+    var t = topic.terms[nav.studyIdx];
+    nav.checked = true;
+    document.getElementById('checkBtn').disabled = true;
+    var fb = document.getElementById('feedback');
+    fb.className = 'feedback show warn';
+    fb.innerHTML = '<div class="verdict warn">Revealed</div><div class="answer"><b>Actual definition:</b> '+escapeHtml(t.def)+'</div>';
+    var row = fb.parentElement.querySelector('.row');
+    var next = document.createElement('button');
+    next.className = 'btn primary';
+    next.textContent = 'Next term';
+    next.onclick = nextTerm;
+    row.appendChild(next);
+  }
+  window.revealAnswer = revealAnswer;
+
+  function nextTerm(){
+    var topic = findTopic(nav.b, nav.t);
+    nav.studyPos++;
+    renderStudy(topic);
+  }
+  window.nextTerm = nextTerm;
+
+  /* ---------- manage (edit word list) ---------- */
+  function renderManage(topic){
+    var body = document.getElementById('topicBody');
+    var html = '<div class="card">';
+    html += '<p class="eyebrow">'+topic.terms.length+' word'+(topic.terms.length===1?'':'s')+'</p>';
+    if(topic.terms.length){
+      html += '<div class="list">';
+      topic.terms.forEach(function(t, i){
+        html +=
+          '<div class="item">'+
+            '<div class="fields">'+
+              '<input value="'+escapeHtml(t.term)+'" oninput="updateTerm('+i+',\'term\',this.value)" placeholder="Term">'+
+              '<textarea oninput="updateTerm('+i+',\'def\',this.value)" placeholder="Definition">'+escapeHtml(t.def)+'</textarea>'+
+            '</div>'+
+            '<button class="del" onclick="removeTerm('+i+')" aria-label="Remove">✕</button>'+
+          '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<p class="empty">No words yet &mdash; add one below.</p>';
+    }
+    html +=
+      '<div class="row addrow">'+
+        '<button class="btn primary" onclick="addTerm()">+ Add word</button>'+
+        '<button class="btn" id="saveBtn" onclick="saveNow(this)">💾 Save</button>'+
+        (topic.terms.length ? '<button class="btn ghost" onclick="clearAllTerms()">Clear all</button>' : '')+
+      '</div>'+
+      '<div class="bulk">'+
+        '<p>Or paste a list, one per line as <code>term: definition</code></p>'+
+        '<textarea id="bulkBox" placeholder="Photosynthesis: the process plants use to convert light into energy&#10;Osmosis: movement of water across a membrane"></textarea>'+
+        '<div class="row"><button class="btn" onclick="importBulk()">Import</button></div>'+
+      '</div>'+
+    '</div>';
+    body.innerHTML = html;
+  }
+
+  function saveNow(btn){
+    persist();
+    if(btn){
+      var original = '💾 Save';
+      btn.textContent = '✓ Saved';
+      btn.disabled = true;
+      setTimeout(function(){ btn.textContent = original; btn.disabled = false; }, 1200);
+    }
+  }
+  window.saveNow = saveNow;
+
+  function updateTerm(i, field, value){
+    var topic = findTopic(nav.b, nav.t);
+    topic.terms[i][field] = value;
+    persist();
+  }
+  window.updateTerm = updateTerm;
+
+  function removeTerm(i){
+    var topic = findTopic(nav.b, nav.t);
+    topic.terms.splice(i,1);
+    persist();
+    renderTopic();
+  }
+  window.removeTerm = removeTerm;
+
+  function addTerm(){
+    var topic = findTopic(nav.b, nav.t);
+    topic.terms.push({term:'', def:''});
+    persist();
+    renderTopic();
+    var inputs = document.querySelectorAll('.item input');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  }
+  window.addTerm = addTerm;
+
+  function clearAllTerms(){
+    var topic = findTopic(nav.b, nav.t);
+    topic.terms = [];
+    persist();
+    renderTopic();
+  }
+  window.clearAllTerms = clearAllTerms;
+
+  function importBulk(){
+    var topic = findTopic(nav.b, nav.t);
+    var box = document.getElementById('bulkBox');
+    var lines = box.value.split('\n');
+    var added = [];
+    lines.forEach(function(line){
+      var idx = line.indexOf(':');
+      if(idx === -1) return;
+      var term = line.slice(0, idx).trim();
+      var def = line.slice(idx+1).trim();
+      if(term && def) added.push({term:term, def:def});
+    });
+    if(added.length){
+      topic.terms = topic.terms.concat(added);
+      persist();
+      box.value = '';
+      renderTopic();
+    }
+  }
+  window.importBulk = importBulk;
+
+  /* ---------- top-level dispatcher ---------- */
+  function renderApp(){
+    renderBreadcrumb();
+    if(nav.view !== 'topic' && nav.view !== 'bookletStudy') document.getElementById('stats').textContent = '';
+    if(nav.view==='home') renderHome();
+    else if(nav.view==='booklet') renderBooklet();
+    else if(nav.view==='topic') renderTopic();
+    else if(nav.view==='bookletStudy') renderBookletStudy();
+    else if(nav.view==='dataset') renderDataset();
+  }
+
+  load();
+  renderApp();
+})();
+</script>
