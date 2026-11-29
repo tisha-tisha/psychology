@@ -243,10 +243,28 @@ button.btn:disabled{opacity:.5;cursor:default}
 #splash{position:fixed;inset:0;background:#fff;z-index:999;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;cursor:pointer;
   transition:opacity .35s ease;padding:24px}
-#splash img{width:150px;height:auto;margin-bottom:22px}
+#splash .splash-icon-wrap{position:relative;width:150px;height:150px;margin-bottom:22px}
+#splash .splash-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .3s ease}
+#splash .splash-icon.felix{opacity:0;object-fit:cover;border-radius:14px}
+#splash.show-felix .splash-icon.clock{opacity:0}
+#splash.show-felix .splash-icon.felix{opacity:1}
 #splash .splash-msg{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.4rem;color:#4a2433;margin:0}
 #splash .splash-hint{font-size:.8rem;color:#935a71;margin:10px 0 0}
 #splash.hide{opacity:0;pointer-events:none}
+
+/* ---- felix low-score popup ---- */
+.score-wrap{position:relative;display:inline-block}
+.felix-popup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);width:140px;height:140px;
+  display:flex;align-items:center;justify-content:center;background:var(--surface);
+  border:2px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);
+  opacity:0;pointer-events:none;z-index:5;animation:felix-pop 1.3s ease forwards}
+.felix-popup img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+@keyframes felix-pop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  8%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1)}
+}
 
 /* ---- exam ambience toggle (home screen only) ---- */
 .amb-bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;
@@ -265,7 +283,10 @@ button.btn:disabled{opacity:.5;cursor:default}
 </style>
 
 <div id="splash" onclick="dismissSplash()">
-  <img src="/_blob/dc3e249b0b41e6b166fa0a6823a3f466" alt="">
+  <div class="splash-icon-wrap">
+    <img class="splash-icon clock" src="images/splash-clock.jpg" alt="">
+    <img class="splash-icon felix" src="images/felix.jpg" alt="">
+  </div>
   <p class="splash-msg">It's time to revise!</p>
   <p class="splash-hint">Tap to continue</p>
 </div>
@@ -283,8 +304,8 @@ button.btn:disabled{opacity:.5;cursor:default}
   var V2_KEY = 'keywordDrillDataV2';
   var V1_KEY = 'keywordDrillTerms';
   var TAGN = 6;
-  var COVER_1 = '/_blob/968a8fb69e3dc08db24a495cd1d1ca76';
-  var COVER_2 = '/_blob/2e858c44a27b7307f1ed5db90fc922e3';
+  var COVER_1 = 'images/cover-memory.jpg';
+  var COVER_2 = 'images/cover-research.jpg';
 
   var seed = {
     booklets: [
@@ -324,9 +345,12 @@ button.btn:disabled{opacity:.5;cursor:default}
 
   function dismissSplash(){
     var el = document.getElementById('splash');
-    if(!el) return;
-    el.classList.add('hide');
-    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 350);
+    if(!el || el.classList.contains('show-felix')) return;
+    el.classList.add('show-felix');
+    setTimeout(function(){
+      el.classList.add('hide');
+      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 350);
+    }, 650);
   }
   window.dismissSplash = dismissSplash;
 
@@ -1002,6 +1026,15 @@ button.btn:disabled{opacity:.5;cursor:default}
   }
   window.nextBookletTerm = nextBookletTerm;
 
+  function scoreHtml(known, total){
+    var html = '<div class="score-wrap"><p class="complete-score">'+known+' / '+total+' known</p>';
+    if(total > 0 && known / total < 0.5){
+      html += '<div class="felix-popup"><img src="images/felix.jpg" alt=""></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
   function renderBookletComplete(b){
     var app = document.getElementById('app');
     var total = nav.pool.length;
@@ -1020,7 +1053,7 @@ button.btn:disabled{opacity:.5;cursor:default}
       '<div class="card" style="text-align:center;position:relative;overflow:hidden">'+
         '<div class="confetti-wrap">'+pieces+'</div>'+
         '<p class="eyebrow" style="margin-bottom:14px">Booklet complete</p>'+
-        '<p class="complete-score">'+nav.known+' / '+total+' known</p>'+
+        scoreHtml(nav.known, total)+
         '<p class="complete-sub">You went through every topic in '+escapeHtml(b.name)+'.</p>'+
         '<div class="row" style="justify-content:center">'+
           '<button class="btn primary" onclick="replayBookletSession()">↻ Replay</button>'+
@@ -1182,7 +1215,7 @@ button.btn:disabled{opacity:.5;cursor:default}
       '<div class="card" style="text-align:center;position:relative;overflow:hidden">'+
         '<div class="confetti-wrap">'+pieces+'</div>'+
         '<p class="eyebrow" style="margin-bottom:14px">Session complete</p>'+
-        '<p class="complete-score">'+nav.known+' / '+total+' known</p>'+
+        scoreHtml(nav.known, total)+
         '<p class="complete-sub">You went through every term in '+escapeHtml(topic.name)+'.</p>'+
         '<div class="row" style="justify-content:center">'+
           '<button class="btn primary" onclick="replaySession()">↻ Replay</button>'+
