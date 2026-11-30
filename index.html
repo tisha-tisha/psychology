@@ -225,6 +225,8 @@ button.btn:disabled{opacity:.5;cursor:default}
 .dataset-term-row .del:hover{color:var(--bad)}
 .dataset-empty-row{color:var(--ink-soft);font-style:italic;font-size:.82rem}
 .dataset-empty{text-align:center;padding:30px 10px;color:var(--ink-soft);font-size:.9rem}
+.export-wrap{margin-bottom:16px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.export-wrap textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px;font:inherit;font-size:.82rem;margin-bottom:10px;white-space:pre}
 .view-dataset-row{margin:4px 0 22px}
 
 /* ---- study session: progress + completion + confetti ---- */
@@ -318,7 +320,8 @@ button.btn:disabled{opacity:.5;cursor:default}
         { id:'seed-t1-6', name:'Levels of Processing', color:'#09A0C5', terms:[] },
         { id:'seed-t1-7', name:'Depth of Processing', color:'#5D87D8', terms:[] },
         { id:'seed-t1-8', name:'Biological Explanations', color:'#9A5DD9', terms:[] },
-        { id:'seed-t1-9', name:'Psychodynamic Explanations', color:'#D75DD6', terms:[] }
+        { id:'seed-t1-9', name:'Psychodynamic Explanations', color:'#D75DD6', terms:[] },
+        { id:'seed-t1-10', name:'Arguments', color:'#7D5260', terms:[] }
       ]},
       { id:'seed-b2', name:'Research Methods', cover: COVER_2, topics:[
         { id:'seed-t2-1', name:'Experimental Method', color:'#D84C5E', terms:[] },
@@ -384,6 +387,92 @@ button.btn:disabled{opacity:.5;cursor:default}
   }
 
   var curriculumFill = {
+    'Memory and Forgetting': {
+      'Features and Processes': [
+        {term:'Input', def:'Incoming informaton that is processed into memory'},
+        {term:'Access', def:'The ability to retrieve information from a memory store'},
+        {term:'Encoding', def:'Turning sensory information into a form that can be processed into'},
+        {term:'Retrieval', def:'The process of bringing memories from storage into conscious awareness'},
+        {term:'Duration', def:'Length of time information can be held in a memory store'},
+        {term:'Capacity', def:'Maximum amount of information that can be held in a memory store'},
+        {term:'Chunking', def:'A technique for organizing memories into smaller, manageable units or chunks to improve memory and recall'},
+        {term:'Declarative Memory', def:'Stored information on events, facts that is consciously remembered and recalled'},
+        {term:'Procedural Memory', def:'Stored information on how to do tasks'}
+      ],
+      'Multi-Store Model': [
+        {term:'Type of encoding for the short term memory store', def:'Acoustic'},
+        {term:'Type of encoding for the long term memory store', def:'Semantic'},
+        {term:'Capacity of short term memory store', def:'5 - 9 items'},
+        {term:'Capacity of long term memory store', def:'Unlimited'},
+        {term:'Capacity of sensory register', def:'All sensory experience'},
+        {term:'Encoding of sensory register', def:'Sensory specific'},
+        {term:'Duration of sensory register', def:'1/4 to 1/2 second'},
+        {term:'Duration of long term memory store', def:'Lifelong'},
+        {term:'Duration of short term memory store', def:'15-30 seconds'},
+        {term:'Decay', def:'Forgetting memories from short term memory store or sensory register due to a lack of rehearsal'},
+        {term:'Displacement', def:'Forgetting information from the short term memory store due to new information'},
+        {term:'Access Problems', def:'Stored information cannot be succesfully retrieved due to decay over time, lack of cues or interference'},
+        {term:'Method for moving information from sensory register into short term memory', def:'Attention'},
+        {term:'Method for moving information from short term into long term memory', def:'Consolidation'},
+        {term:'Method for helping information stay in short term', def:'Rehearsal'},
+        {term:'Method for moving information from long term into short term memory', def:'Retrieval'}
+      ],
+      'Serial Position Effect': [
+        {term:'Recency effect', def:'When information presented at a recent stage is remembered better than memories presented at an earlier stage'},
+        {term:"Aim of Murdock's study in 1973", def:'To investigate the serial position effect on memory and recall'},
+        {term:'Primacy effect', def:'When information presented at the beginning is better remembered than information presented at a later stage'},
+        {term:"Conclusion of Murdock's study in 1973", def:'The primacy effect occurs because'}
+      ],
+      'Amnesia and Forgetting': [
+        {term:'Retrograde Amnesia', def:'Inability to remember information learnt before an injury, disease or trauma'},
+        {term:'Part of memory system Retrograde Amnesia most likely affects', def:'LTM Long term memory'},
+        {term:'Part of memory system Anterograde Amnesia most likely affects', def:'STM Short term memory'},
+        {term:'Anterograde Amnesia', def:'Inability to remember new information learnt after injury, disease or trauma'}
+      ],
+      'Levels of Processing': [
+        {term:'Encoding specifity principle', def:'Retrieval clues can help us retrieve stored information from our long term memory'},
+        {term:'Context dependent forgetting', def:'Forgetting information due to the environment you are in during recall being different from when you were learning (external cues)'},
+        {term:'State dependent forgetting', def:'Forgetting of information when your mood or psychological state during recall being different from when you were learning  (internal cues)'}
+      ],
+      'Depth of Processing': [
+        {term:"Aim of Craig and Tulving's 1975 study", def:'To investigate the effect of depth of processing on memory'},
+        {term:'Structural processing', def:'Looks like'},
+        {term:'Phonemic processing', def:'Sounds like'},
+        {term:'Semantic processing', def:'Means'},
+        {term:"Conclusion of Craig and Tulving's 1975 study", def:''}
+      ],
+      'Biological Explanations': [
+        {term:'Function of Hippocampus', def:'Consolidation of memories from the STM to LTM'},
+        {term:'Function of Amygdala', def:'Influences the consolidation of memories that are emotionally arousing'},
+        {term:'Effect of damage of Hippocampus', def:'Cannot move memories from short to long term memory(Anterograde amnesia)'},
+        {term:'Effect of damage of Amygdala', def:'Kluver Bucy syndrome + trouble encoding and recalling emotional memories'},
+        {term:'Localisation', def:'Specific parts of the brain are responsible for specific functions'},
+        {term:'Function of Cerebellum', def:'Maintain body balance and store procedural memories'},
+        {term:'Effect of damage of Cerebellum', def:'Ataxia (Poor balance and coordination with jerky movements), problems storing procedural memories'},
+        {term:'Limbic System', def:'Network of structures in the brain involved in processing of emotion, memory and learning.'},
+        {term:'Function of Frontal lobe', def:'Form and process declarative memory, organize information for encoding, select which memories to access and recall'},
+        {term:'Cerebral Cortex', def:'Outer layer of the cerebrum involved in reasoning, memory and learning'}
+      ],
+      'Psychodynamic Explanations': [
+        {term:'Concious', def:'Thoughts and feelings currently in a persons awareness'},
+        {term:'Pre-concious', def:'Thoughts and feelings a person is not currently aware of but can bring to their awareness easily'},
+        {term:'Unconcsious', def:'Thoughts and feelings a person cannot bring to their awareness'},
+        {term:'Id', def:'Innate part of the mind led by desire'},
+        {term:'Ego', def:'Part of the mind that balances the id with super-ego'},
+        {term:'Superego', def:'Part of the mind led by moral and societal standards'},
+        {term:'Ego defence mechanisms', def:'Protective behaviors to reduce anxiety caused by conflict between different structures of personality'},
+        {term:'Suppression', def:'Conscious removal of unpleasant experiences and unacceptable thoughts and feelings from consciousness'},
+        {term:'Repression', def:'Unconscious removal of emotionally painful experiences and unacceptable thoughts and feelings from consciousness'}
+      ],
+      'Arguments': [
+        {term:'Argument for multistore model of memory', def:'The serial position effect. Primacy effect shows us that with more time and rehearsal, memories can move into the long term memory store and be remembered better. Recency effect shows us that within a short time, information stays in the short term memory store and can be recalled.'},
+        {term:'Argument against multistore model of memory', def:'The multistore model cannot explain depth of processing'},
+        {term:'Argument for the role of amygdala and hippocampus in memory', def:'The H.M amnesia case study shows us that without the hippocampus and amygdala, we could face retrograde amnesia and forgetting of declarative memories from not being able to consolidate memories from short term to long term memory and not being able to consolidate emotionally aroused memories well.'},
+        {term:'Argument against the role of amygdala and hippocampus in memory', def:'The frontal lobe has an important role in memory. It helps form declarative memories, organizes information for encoding and selects which memories to access and recall.'},
+        {term:'Argument for the Levels of Processing of memory', def:'Deeper processing of memories (semantic) lead to better memory, whereas shallower processing (structural, acoustic) lead to a relatively weaker memory.'},
+        {term:'Argument against the Levels of Processing of memory', def:'The levels of processing model of memory cannot explain the limited capacity of memories'}
+      ]
+    },
     'Research Methods': {
       'Experimental Method': [
         {term:'Experiment', def:'A method of investigating the effect of one variable on another variable, under controlled conditions.'},
@@ -1085,7 +1174,15 @@ button.btn:disabled{opacity:.5;cursor:default}
         });
       });
     });
-    var html = '<div class="row view-dataset-row"><button class="btn ghost" onclick="restoreOriginal()">♻️ Restore original dataset</button></div>';
+    var html = '<div class="row view-dataset-row">'+
+      '<button class="btn ghost" onclick="restoreOriginal()">♻️ Restore original dataset</button>'+
+      '<button class="btn ghost" onclick="exportData()">⬇ Export data</button>'+
+    '</div>'+
+    '<div id="exportBox" class="export-wrap" style="display:none">'+
+      '<p class="eyebrow">Copy this and send it to Claude to add to the GitHub version</p>'+
+      '<textarea id="exportText" readonly></textarea>'+
+      '<div class="row"><button class="btn primary" onclick="copyExport()">Copy</button><button class="btn ghost" onclick="document.getElementById(\'exportBox\').style.display=\'none\'">Close</button></div>'+
+    '</div>';
     if(!rows){
       html += '<div class="dataset-wrap"><p class="dataset-empty">No booklets yet &mdash; go back and add one.</p></div>';
     } else {
@@ -1123,6 +1220,32 @@ button.btn:disabled{opacity:.5;cursor:default}
     renderDataset();
   }
   window.addDatasetTerm = addDatasetTerm;
+
+  function exportData(){
+    var out = '';
+    data.booklets.forEach(function(b){
+      out += '## '+b.name+'\n';
+      b.topics.forEach(function(t){
+        out += '### '+t.name+'\n';
+        t.terms.forEach(function(term){
+          out += term.term+': '+term.def+'\n';
+        });
+        out += '\n';
+      });
+    });
+    document.getElementById('exportText').value = out.trim();
+    document.getElementById('exportBox').style.display = 'block';
+    document.getElementById('exportText').focus();
+    document.getElementById('exportText').select();
+  }
+  window.exportData = exportData;
+
+  function copyExport(){
+    var ta = document.getElementById('exportText');
+    ta.select();
+    try{ navigator.clipboard.writeText(ta.value); }catch(e){ document.execCommand('copy'); }
+  }
+  window.copyExport = copyExport;
 
   /* ---------- render: booklet (topics) ---------- */
   function renderBooklet(){
