@@ -284,8 +284,8 @@ button.btn:disabled{opacity:.5;cursor:default}
 
 <div id="splash" onclick="dismissSplash()">
   <div class="splash-icon-wrap">
-    <img class="splash-icon clock" src="images/splash-clock.jpg" alt="">
-    <img class="splash-icon felix" src="images/felix.jpg" alt="">
+    <img class="splash-icon clock" src="splash-clock.jpg" alt="">
+    <img class="splash-icon felix" src="felix.jpg" alt="">
   </div>
   <p class="splash-msg">It's time to revise!</p>
   <p class="splash-hint">Tap to continue</p>
@@ -304,8 +304,8 @@ button.btn:disabled{opacity:.5;cursor:default}
   var V2_KEY = 'keywordDrillDataV2';
   var V1_KEY = 'keywordDrillTerms';
   var TAGN = 6;
-  var COVER_1 = 'images/cover-memory.jpg';
-  var COVER_2 = 'images/cover-research.jpg';
+  var COVER_1 = 'cover-memory.jpg';
+  var COVER_2 = 'cover-research.jpg';
 
   var seed = {
     booklets: [
@@ -1029,7 +1029,7 @@ button.btn:disabled{opacity:.5;cursor:default}
   function scoreHtml(known, total){
     var html = '<div class="score-wrap"><p class="complete-score">'+known+' / '+total+' known</p>';
     if(total > 0 && known / total < 0.5){
-      html += '<div class="felix-popup"><img src="images/felix.jpg" alt=""></div>';
+      html += '<div class="felix-popup"><img src="felix.jpg" alt=""></div>';
     }
     html += '</div>';
     return html;
